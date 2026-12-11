@@ -1,22 +1,27 @@
 package com.ijtjamiat;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 
-import java.util.Collection;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Properties;
+import java.util.UUID;
 
-import static net.minecraft.server.command.CommandManager.argument;
-import static net.minecraft.server.command.CommandManager.literal;
-import static net.minecraft.command.argument.EntityArgumentType.players;
+public final class IjtJamiatMod implements ModInitializer {
+    private static final Path SAVE_FILE = Path.of("config", "ijt_jamiat_progress.properties");
+    private static final Map<UUID, Integer> PROGRESS = new HashMap<>();
 
-public class IjtJamiatMod implements ModInitializer {
-    private static final String PREFIX = "ijt_progress_";
     private static final String[] TITLES = {
         "Raat Ka Aakhri Scroll", "Pehla Qadam", "Dosti, Mazaaq aur Pehla Imtihan",
         "Pehli Zimmedari", "Toota Hua Bharosa", "Jab Abbu Beemar Huay",
@@ -65,156 +70,144 @@ public class IjtJamiatMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        loadProgress();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-            dispatcher.register(literal("ijt")
-                .then(literal("help").executes(ctx -> {
-                    tell(ctx.getSource(), "Commands: /ijt start, /ijt menu, /ijt chapter, /ijt chapters, /ijt objective, /ijt complete, /ijt progress, /ijt role, /ijt diary, /ijt mission, /ijt service, /ijt shura, /ijt reset");
-                    tell(ctx.getSource(), "Each player's story progress is saved with their player data and works separately in multiplayer.");
+            dispatcher.register(Commands.literal("ijt")
+                .then(Commands.literal("help").executes(ctx -> {
+                    tell(ctx.getSource(), "Commands: /ijt menu, start, chapters, chapter, objective, complete, progress, role, diary, mission, service, shura, reset.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("menu").executes(ctx -> {
+                .then(Commands.literal("menu").executes(ctx -> {
                     tell(ctx.getSource(), "===== IJT JAMIAT | HAMZA KA SAFAR =====");
-                    tell(ctx.getSource(), "Start or continue: /ijt start");
-                    tell(ctx.getSource(), "Current chapter: /ijt chapter");
-                    tell(ctx.getSource(), "Story task: /ijt objective");
-                    tell(ctx.getSource(), "Finish a task: /ijt complete");
-                    tell(ctx.getSource(), "Your journey: /ijt progress");
-                    tell(ctx.getSource(), "Reflection: /ijt diary");
+                    tell(ctx.getSource(), "/ijt start - begin or continue");
+                    tell(ctx.getSource(), "/ijt chapter - current chapter");
+                    tell(ctx.getSource(), "/ijt objective - current task");
+                    tell(ctx.getSource(), "/ijt complete - complete the task");
+                    tell(ctx.getSource(), "/ijt chapters - campaign list");
+                    tell(ctx.getSource(), "/ijt progress - saved progress");
+                    tell(ctx.getSource(), "/ijt diary - reflection");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("info").executes(ctx -> {
-                    tell(ctx.getSource(), "IJT Jamiat - Hamza Ka Safar. Unofficial fan-made Minecraft story adventure.");
-                    tell(ctx.getSource(), "This is not an official IJT membership, authority or organisation system.");
+                .then(Commands.literal("info").executes(ctx -> {
+                    tell(ctx.getSource(), "IJT Jamiat - Hamza Ka Safar. Unofficial fan-made story campaign.");
+                    tell(ctx.getSource(), "Game-stage labels are fictional and are not official IJT ranks or membership.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("start").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    if (readProgress(p) < 0) writeProgress(p, 0);
-                    tell(p, "Your journey has begun. Chapter 1: " + TITLES[readProgress(p)] + ". Use /ijt objective.");
+                .then(Commands.literal("start").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    PROGRESS.putIfAbsent(id, 0);
+                    saveProgress();
+                    tell(ctx.getSource(), "Your journey begins! Chapter 1: " + TITLES[PROGRESS.get(id)] + ". Use /ijt objective.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("chapters").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    int done = readProgress(p);
+                .then(Commands.literal("chapters").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    int done = PROGRESS.getOrDefault(id, -1);
                     for (int i = 0; i < TITLES.length; i++) {
-                        tell(p, (i + 1) + ". " + (i < done ? "[DONE] " : (i == done ? "[NOW] " : "[LOCKED] ")) + TITLES[i]);
+                        String state = i < done ? "[DONE] " : i == done ? "[NOW] " : "[LOCKED] ";
+                        tell(ctx.getSource(), (i + 1) + ". " + state + TITLES[i]);
                     }
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("chapter").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    int done = readProgress(p);
-                    if (done < 0) tell(p, "Start your story first with /ijt start.");
-                    else if (done >= TITLES.length) tell(p, "All 25 chapters are complete. You can review them with /ijt chapters.");
-                    else tell(p, "Chapter " + (done + 1) + "/25: " + TITLES[done]);
+                .then(Commands.literal("chapter").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    int done = PROGRESS.getOrDefault(id, -1);
+                    if (done < 0) tell(ctx.getSource(), "Start your story with /ijt start.");
+                    else if (done >= TITLES.length) tell(ctx.getSource(), "All 25 chapters completed!");
+                    else tell(ctx.getSource(), "Chapter " + (done + 1) + "/25: " + TITLES[done]);
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("objective").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    int done = readProgress(p);
-                    if (done < 0) tell(p, "Start your story first with /ijt start.");
-                    else if (done >= TITLES.length) tell(p, "Campaign complete! Review your journey with /ijt progress.");
-                    else {
-                        tell(p, "Objective: " + OBJECTIVES[done]);
-                        tell(p, "When you have completed this in-game story task, use /ijt complete.");
-                    }
+                .then(Commands.literal("objective").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    int done = PROGRESS.getOrDefault(id, -1);
+                    if (done < 0) tell(ctx.getSource(), "Start your story with /ijt start.");
+                    else if (done >= TITLES.length) tell(ctx.getSource(), "Campaign complete!");
+                    else tell(ctx.getSource(), "Objective: " + OBJECTIVES[done]);
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("complete").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    int done = readProgress(p);
+                .then(Commands.literal("complete").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    int done = PROGRESS.getOrDefault(id, -1);
                     if (done < 0) {
-                        tell(p, "Start your story first with /ijt start.");
+                        tell(ctx.getSource(), "Start your story with /ijt start.");
                     } else if (done >= TITLES.length) {
-                        tell(p, "You have completed all 25 chapters. MashaAllah!");
+                        tell(ctx.getSource(), "You completed all 25 chapters. MashaAllah!");
                     } else {
-                        tell(p, "Chapter completed: " + TITLES[done]);
+                        tell(ctx.getSource(), "Completed: " + TITLES[done]);
                         done++;
-                        writeProgress(p, done);
+                        PROGRESS.put(id, done);
+                        saveProgress();
                         if (done < TITLES.length) {
-                            tell(p, "Unlocked chapter " + (done + 1) + ": " + TITLES[done]);
-                            tell(p, "New objective: " + OBJECTIVES[done]);
+                            tell(ctx.getSource(), "Unlocked: " + TITLES[done]);
+                            tell(ctx.getSource(), "Next objective: " + OBJECTIVES[done]);
                         } else {
-                            tell(p, "Hamza Ka Safar complete! Thank you for playing.");
+                            tell(ctx.getSource(), "Hamza Ka Safar complete! Thank you for playing.");
                         }
                     }
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("progress").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    int done = readProgress(p);
-                    if (done < 0) tell(p, "No journey started. Use /ijt start.");
+                .then(Commands.literal("progress").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    int done = PROGRESS.getOrDefault(id, -1);
+                    if (done < 0) tell(ctx.getSource(), "No journey started. Use /ijt start.");
                     else {
-                        tell(p, "Campaign progress: " + done + "/25 chapters.");
-                        tell(p, "Story-game stage: " + stageFor(done));
-                        tell(p, "Use /ijt chapters to review your campaign.");
+                        tell(ctx.getSource(), "Progress: " + done + "/25 chapters.");
+                        tell(ctx.getSource(), "Story-game stage: " + stageFor(done));
                     }
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("role").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    tell(p, "Story-game stage: " + stageFor(Math.max(0, readProgress(p))));
-                    tell(p, "These are fictional game labels, not official IJT ranks or membership status.");
+                .then(Commands.literal("role").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    tell(ctx.getSource(), "Story-game stage: " + stageFor(Math.max(0, PROGRESS.getOrDefault(id, 0))));
+                    tell(ctx.getSource(), "Fictional game progression only; not official IJT rank or membership.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("diary").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    tell(p, "Diary reflection: What did you learn today? Whom did you help? What mistake can you improve?");
-                    tell(p, "Write your reflection in your own notes or book.");
+                .then(Commands.literal("diary").executes(ctx -> {
+                    tell(ctx.getSource(), "Diary: What did you learn today? Whom did you help? What can you improve?");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("mission").executes(ctx -> {
-                    tell(ctx.getSource(), "Community mission: Help a classmate understand a topic. Be respectful, patient and honest.");
+                .then(Commands.literal("mission").executes(ctx -> {
+                    tell(ctx.getSource(), "Mission: Help a classmate understand a lesson. Be patient, respectful and honest.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("service").executes(ctx -> {
-                    tell(ctx.getSource(), "Service mission: Sort and pack relief supplies at a safe, designated centre. Never enter floodwater or unsafe areas.");
+                .then(Commands.literal("service").executes(ctx -> {
+                    tell(ctx.getSource(), "Service: Sort and pack relief supplies at a safe, designated centre. Do not enter floodwater or unsafe areas.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("shura").executes(ctx -> {
-                    tell(ctx.getSource(), "Shura challenge: Hear each person's view, check the facts, discuss respectfully and record a fair decision.");
+                .then(Commands.literal("shura").executes(ctx -> {
+                    tell(ctx.getSource(), "Shura: Hear every view, check facts, discuss respectfully and agree on a fair decision.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("reset").executes(ctx -> {
-                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
-                    writeProgress(p, -1);
-                    tell(p, "Your personal story progress has been reset. Use /ijt start to begin again.");
+                .then(Commands.literal("reset").executes(ctx -> {
+                    UUID id = playerId(ctx.getSource());
+                    if (id == null) return 0;
+                    PROGRESS.remove(id);
+                    saveProgress();
+                    tell(ctx.getSource(), "Your campaign progress has been reset. Use /ijt start to begin again.");
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(literal("admin")
-                    .then(literal("setprogress")
-                        .then(argument("targets", players())
-                            .then(argument("completed", IntegerArgumentType.integer(0, 25))
-                                .requires(source -> source.hasPermissionLevel(2))
-                                .executes(ctx -> {
-                                    Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(ctx, "targets");
-                                    int completed = IntegerArgumentType.getInteger(ctx, "completed");
-                                    for (ServerPlayerEntity target : targets) {
-                                        writeProgress(target, completed);
-                                        tell(target, "Your story progress was updated by a server operator: " + completed + "/25.");
-                                    }
-                                    tell(ctx.getSource(), "Updated story progress for " + targets.size() + " player(s).");
-                                    return Command.SINGLE_SUCCESS;
-                                })))))
             )
         );
     }
 
-    private static int readProgress(ServerPlayerEntity player) {
-        for (String tag : player.getCommandTags()) {
-            if (tag.startsWith(PREFIX)) {
-                try { return Integer.parseInt(tag.substring(PREFIX.length())); }
-                catch (NumberFormatException ignored) { return -1; }
-            }
+    private static UUID playerId(CommandSourceStack source) {
+        Entity entity = source.getEntity();
+        if (entity == null) {
+            tell(source, "This command must be used by a player in-game.");
+            return null;
         }
-        return -1;
+        return entity.getUUID();
     }
 
-    private static void writeProgress(ServerPlayerEntity player, int value) {
-        for (String tag : player.getCommandTags()) {
-            if (tag.startsWith(PREFIX)) player.removeCommandTag(tag);
-        }
-        if (value >= 0) player.addCommandTag(PREFIX + value);
+    private static void tell(CommandSourceStack source, String message) {
+        source.sendSuccess(() -> Component.literal("[IJT Jamiat] " + message), false);
     }
 
     private static String stageFor(int completed) {
@@ -222,11 +215,34 @@ public class IjtJamiatMod implements ModInitializer {
         return GAME_STAGES[index];
     }
 
-    private static void tell(ServerCommandSource source, String message) {
-        source.sendFeedback(() -> Text.literal("[IJT Jamiat] " + message), false);
+    private static void loadProgress() {
+        if (!Files.exists(SAVE_FILE)) return;
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(SAVE_FILE)) {
+            properties.load(input);
+            for (String key : properties.stringPropertyNames()) {
+                try {
+                    int value = Integer.parseInt(properties.getProperty(key));
+                    if (value >= 0 && value <= TITLES.length) PROGRESS.put(UUID.fromString(key), value);
+                } catch (IllegalArgumentException ignored) {
+                    // Ignore malformed entries and continue loading valid player records.
+                }
+            }
+        } catch (IOException exception) {
+            System.err.println("[IJT Jamiat] Could not load saved progress: " + exception.getMessage());
+        }
     }
 
-    private static void tell(ServerPlayerEntity player, String message) {
-        player.sendMessage(Text.literal("[IJT Jamiat] " + message), false);
+    private static void saveProgress() {
+        Properties properties = new Properties();
+        PROGRESS.forEach((uuid, value) -> properties.setProperty(uuid.toString(), Integer.toString(value)));
+        try {
+            Files.createDirectories(SAVE_FILE.getParent());
+            try (OutputStream output = Files.newOutputStream(SAVE_FILE)) {
+                properties.store(output, "IJT Jamiat player campaign progress");
+            }
+        } catch (IOException exception) {
+            System.err.println("[IJT Jamiat] Could not save progress: " + exception.getMessage());
+        }
     }
 }
