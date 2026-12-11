@@ -2,30 +2,155 @@
   "title": "Hamza Ka Safar",
   "unofficial_fan_project": true,
   "chapters": [
-    "Raat Ka Aakhri Scroll",
-    "Pehla Qadam",
-    "Dosti, Mazaaq aur Pehla Imtihan",
-    "Pehli Zimmedari",
-    "Toota Hua Bharosa",
-    "Jab Abbu Beemar Huay",
-    "Nafs Ka Imtihan",
-    "College Ka Pehla Din",
-    "Rafiq Ka Safar",
-    "Umeedwar-e-Rukniyat",
-    "Goshwara Ka Safar",
-    "Ahd-e-Rukniyat",
-    "Pehli Nazamat",
-    "Shehar Se Soobay Tak",
-    "Sailaab Aur Khidmat",
-    "Soobai Zimmedari Ka Aaghaz",
-    "Shura Aur Faislay",
-    "Sab Se Bari Nakaami",
-    "Ego Ka Akhri Imtihan",
-    "Graduation Aur Alvida College",
-    "Nazim-e-Sooba",
-    "Markazi Safar",
-    "Woh Naam Jo Fiza Mein Goonjne Laga",
-    "Intikhab Ki Raat",
-    "Nazim-e-Aala"
+    {
+      "number": 1,
+      "title": "Raat Ka Aakhri Scroll",
+      "storyTheme": "Hamza balances endless scrolling with study and a small personal commitment.",
+      "objective": "Put the phone aside and complete a short study task."
+    },
+    {
+      "number": 2,
+      "title": "Pehla Qadam",
+      "storyTheme": "A new friendship with Zain introduces Hamza to Bazm and a new environment.",
+      "objective": "Attend the first programme and take part in a short quiz."
+    },
+    {
+      "number": 3,
+      "title": "Dosti, Mazaaq aur Pehla Imtihan",
+      "storyTheme": "A library service project and a test of honesty teach Hamza about courage and integrity.",
+      "objective": "Help organise the library and choose honest work over cheating."
+    },
+    {
+      "number": 4,
+      "title": "Pehli Zimmedari",
+      "storyTheme": "Hamza is trusted with camp registration, attendance and arrangements.",
+      "objective": "Prepare a participant list and complete a camp check-in task."
+    },
+    {
+      "number": 5,
+      "title": "Toota Hua Bharosa",
+      "storyTheme": "A false accusation tests Hamza's patience and trust in friends.",
+      "objective": "Gather facts calmly, support a friend and respond respectfully."
+    },
+    {
+      "number": 6,
+      "title": "Jab Abbu Beemar Huay",
+      "storyTheme": "A family health crisis teaches Hamza responsibility and care.",
+      "objective": "Complete household support tasks and check in with family."
+    },
+    {
+      "number": 7,
+      "title": "Nafs Ka Imtihan",
+      "storyTheme": "Recognition and praise challenge Hamza's humility and teamwork.",
+      "objective": "Listen to teammates and revise a plan after feedback."
+    },
+    {
+      "number": 8,
+      "title": "College Ka Pehla Din",
+      "storyTheme": "Hamza enters a new stage of education and meets new people.",
+      "objective": "Explore the college campus and meet the study-circle group."
+    },
+    {
+      "number": 9,
+      "title": "Rafiq Ka Safar",
+      "storyTheme": "Hamza learns that friendship and consistent participation carry responsibility.",
+      "objective": "Attend a study circle and help a fellow student."
+    },
+    {
+      "number": 10,
+      "title": "Umeedwar-e-Rukniyat",
+      "storyTheme": "Hamza reflects on commitment, learning and the responsibilities he is considering.",
+      "objective": "Complete a reflection and learning task."
+    },
+    {
+      "number": 11,
+      "title": "Goshwara Ka Safar",
+      "storyTheme": "Records and organisational work require accuracy and patience.",
+      "objective": "Organise a set of records and correct an intentional mistake."
+    },
+    {
+      "number": 12,
+      "title": "Ahd-e-Rukniyat",
+      "storyTheme": "A serious commitment marks a new stage in Hamza's journey.",
+      "objective": "Complete the chapter reflection and acknowledge the responsibility."
+    },
+    {
+      "number": 13,
+      "title": "Pehli Nazamat",
+      "storyTheme": "Hamza faces his first leadership responsibilities and learns to coordinate others.",
+      "objective": "Plan a small team activity and hear every member's input."
+    },
+    {
+      "number": 14,
+      "title": "Shehar Se Soobay Tak",
+      "storyTheme": "Hamza's work broadens beyond one local area.",
+      "objective": "Travel between story locations and compare local needs."
+    },
+    {
+      "number": 15,
+      "title": "Sailaab Aur Khidmat",
+      "storyTheme": "Flood relief highlights service, teamwork and practical care for affected people.",
+      "objective": "Sort and pack relief supplies at a safe, designated centre."
+    },
+    {
+      "number": 16,
+      "title": "Soobai Zimmedari Ka Aaghaz",
+      "storyTheme": "A larger responsibility requires listening, planning and accountability.",
+      "objective": "Review a team report and prepare a practical plan."
+    },
+    {
+      "number": 17,
+      "title": "Shura Aur Faislay",
+      "storyTheme": "Consultation helps Hamza understand different views before decisions.",
+      "objective": "Hear multiple viewpoints and choose a fair, reasoned option."
+    },
+    {
+      "number": 18,
+      "title": "Sab Se Bari Nakaami",
+      "storyTheme": "A major setback teaches Hamza to accept mistakes and learn from them.",
+      "objective": "Review what went wrong and prepare a recovery plan."
+    },
+    {
+      "number": 19,
+      "title": "Ego Ka Akhri Imtihan",
+      "storyTheme": "Hamza confronts pride and learns to value teamwork over recognition.",
+      "objective": "Accept feedback and give credit to teammates."
+    },
+    {
+      "number": 20,
+      "title": "Graduation Aur Alvida College",
+      "storyTheme": "Graduation closes one chapter while relationships and lessons remain.",
+      "objective": "Visit key campus places and record a final reflection."
+    },
+    {
+      "number": 21,
+      "title": "Nazim-e-Sooba",
+      "storyTheme": "Hamza receives a wider responsibility and focuses on trust and service.",
+      "objective": "Review regional needs and prepare a balanced team plan."
+    },
+    {
+      "number": 22,
+      "title": "Markazi Safar",
+      "storyTheme": "Meeting people from different regions broadens Hamza's understanding.",
+      "objective": "Compare different regional needs and propose a listening plan."
+    },
+    {
+      "number": 23,
+      "title": "Woh Naam Jo Fiza Mein Goonjne Laga",
+      "storyTheme": "Hamza reflects on his journey as others consider his future responsibility.",
+      "objective": "Review past lessons and write a humility-focused diary entry."
+    },
+    {
+      "number": 24,
+      "title": "Intikhab Ki Raat",
+      "storyTheme": "The selection process tests patience, acceptance and trust.",
+      "objective": "Complete a reflection about accepting outcomes responsibly."
+    },
+    {
+      "number": 25,
+      "title": "Nazim-e-Aala",
+      "storyTheme": "The final chapter brings the story to its leadership decision and its responsibilities.",
+      "objective": "Complete the final story reflection and review the whole journey."
+    }
   ]
 }
