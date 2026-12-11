@@ -1,32 +1,39 @@
 # IJT Jamiat – Hamza Ka Safar
 
-A fan-made Minecraft Fabric story/RPG mod inspired by the 25-chapter story **Hamza Ka Safar**.
+A fan-made Minecraft Fabric 26.3 story campaign inspired by the user's *Hamza Ka Safar* PDF.
+
+## Current playable prototype
+The mod currently provides a server-side command campaign with 25 chapters, chapter objectives, personal progress, story-stage labels, reflection prompts, community missions, a safe relief-sorting mission, and a consultation challenge.
+
+### Commands
+- `/ijt help` – command guide
+- `/ijt menu` – text-based in-game command menu
+- `/ijt info` – project information
+- `/ijt start` – begin the campaign
+- `/ijt chapters` – list all chapters and locked/completed status
+- `/ijt chapter` – show current chapter
+- `/ijt objective` – show current chapter task
+- `/ijt complete` – complete the current story task and unlock the next
+- `/ijt progress` – show campaign progress
+- `/ijt role` – show fictional story-game stage
+- `/ijt diary` – reflection prompt
+- `/ijt mission` – community learning mission
+- `/ijt service` – safe relief-supply mission
+- `/ijt shura` – respectful consultation challenge
+- `/ijt reset` – reset your own campaign progress
+- `/ijt admin setprogress <players> <0-25>` – operator-only progress adjustment
+
+## Multiplayer and saved progress
+Progress is stored as a persistent player command tag, so each player has an independent campaign and progress is retained with their player data. Server operators can adjust a player's progress using the admin command.
 
 ## Build
-- Java 25 (JDK)
+- JDK 25
 - Gradle 9.x
-- Minecraft/Fabric versions are configured in `gradle.properties`.
+- Fabric Loom and versions configured in `gradle.properties`
 
-Run:
-```bash
-gradle build
-```
-The mod JAR is produced in `build/libs/`.
+Run `gradle build`. The JAR should be generated in `build/libs/` and uploaded as a GitHub Actions artifact after a successful workflow.
 
-## Commands
-- `/ijt help` – command guide
-- `/ijt info` – mod information
-- `/ijt start` – begin the story
-- `/ijt chapters` – list story chapters
-- `/ijt chapter` – show current chapter
-- `/ijt complete` – mark the current chapter complete
-- `/ijt progress` – show progress
-- `/ijt diary` – show a reflection prompt
-- `/ijt service` – show a safe community-service mission
-- `/ijt shura` – show a consultation scenario
+## Scope and honesty
+This is an unofficial fan-made project. It is not an official IJT product, membership system, constitution, or statement of organisational rules. Story-stage labels are fictional game progression, not official IJT ranks or membership status.
 
-## Important
-This is an unofficial fan-made game project, not an official IJT product, membership system, constitution, or statement of organizational rules. Story roles are fictional narrative/game progression and must not be treated as official IJT ranks. Flood-relief gameplay focuses on safe supply sorting and helping at designated safe locations; it does not encourage entering floodwater or hazardous areas.
-
-## Current implementation scope
-The first build is a command-driven story prototype. Custom 3D buildings, uniforms, GUI screens, NPC questlines, and a full multiplayer progression interface are not included yet.
+This version is a playable command-driven campaign prototype. It does **not** yet contain custom 3D headquarters/buildings, NPC models and dialogue, custom uniforms, a graphical quest menu, custom items, or a cinematic cutscene system. Those require additional client-side assets and implementation. Flood-relief gameplay focuses on sorting supplies at a safe designated centre and never instructs players to enter floodwater or hazardous areas.
