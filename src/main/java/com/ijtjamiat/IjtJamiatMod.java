@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
@@ -186,7 +187,7 @@ public class IjtJamiatMod implements ModInitializer {
                             .then(argument("completed", IntegerArgumentType.integer(0, 25))
                                 .requires(source -> source.hasPermissionLevel(2))
                                 .executes(ctx -> {
-                                    Collection<ServerPlayerEntity> targets = players().get(ctx, "targets");
+                                    Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(ctx, "targets");
                                     int completed = IntegerArgumentType.getInteger(ctx, "completed");
                                     for (ServerPlayerEntity target : targets) {
                                         writeProgress(target, completed);
