@@ -3,9 +3,8 @@
   "id": "ijt_jamiat",
   "version": "${version}",
   "name": "IJT Jamiat - Hamza Ka Safar",
-  "description": "A fan-made story-driven Minecraft adventure inspired by Hamza Ka Safar.",
+  "description": "A fan-made story campaign inspired by Hamza Ka Safar.",
   "authors": ["IJT Jamiat fan project"],
-  "contact": {},
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
@@ -15,6 +14,6 @@
     "fabricloader": ">=0.20.1",
     "minecraft": "26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": ">=0.169.0"
   }
 }
