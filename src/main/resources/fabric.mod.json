@@ -8,7 +8,8 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.ijtjamiat.IjtJamiatMod"]
+    "main": ["com.ijtjamiat.IjtJamiatMod"],
+    "client": ["com.ijtjamiat.client.IjtJamiatClient"]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
