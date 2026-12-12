@@ -12,7 +12,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -297,12 +298,14 @@ public final class IjtJamiatMod implements ModInitializer {
     }
 
     private static void spawnGuide(ServerLevel level, BlockPos pos, String name) {
-        Entity guide = EntityType.ARMOR_STAND.create(level, EntitySpawnReason.COMMAND);
+        Villager guide = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
         if (guide == null) return;
         guide.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         guide.setCustomName(Component.literal("[IJT] " + name));
         guide.setCustomNameVisible(true);
+        guide.setNoAi(true);
         guide.setInvulnerable(true);
+        guide.setPersistenceRequired();
         level.addFreshEntity(guide);
     }
 
