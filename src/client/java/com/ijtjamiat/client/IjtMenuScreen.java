@@ -89,11 +89,12 @@ public final class IjtMenuScreen extends Screen {
     public IjtMenuScreen(String npc) {
         super(Component.literal("IJT Jamiat - Hamza Ka Safar"));
         this.npc = npc;
-        this.chapter = loadProgress();
+        this.chapter = 0;
     }
 
     @Override
     protected void init() {
+        this.chapter = loadProgress();
         int x = this.width / 2 - 110;
         int y = this.height - 54;
         if (chapter > 0) {
