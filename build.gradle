@@ -2,6 +2,16 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
 }
 
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        "ijt_jamiat" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
 version = project.mod_version
 group = project.maven_group
 
