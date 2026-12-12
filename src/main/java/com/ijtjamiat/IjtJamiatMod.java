@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -237,8 +236,9 @@ public final class IjtJamiatMod implements ModInitializer {
         );
 
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClientSide() || !entity.getTags().contains("ijt_jamiat_npc")) return InteractionResult.PASS;
-            String npcName = entity.getCustomName() == null ? "" : entity.getCustomName().getString();
+            if (world.isClientSide() || entity.getCustomName() == null) return InteractionResult.PASS;
+            String npcName = entity.getCustomName().getString();
+            if (!npcName.startsWith("[IJT]")) return InteractionResult.PASS;
             String dialogue = npcName.contains("Hamza")
                 ? "Welcome to Hamza Ka Safar. Begin with /ijt start and follow your chapter objectives."
                 : npcName.contains("Rafiq")
@@ -297,16 +297,13 @@ public final class IjtJamiatMod implements ModInitializer {
     }
 
     private static void spawnGuide(ServerLevel level, BlockPos pos, String name) {
-        Villager villager = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
-        if (villager == null) return;
-        villager.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        villager.setCustomName(Component.literal(name));
-        villager.setCustomNameVisible(true);
-        villager.setNoAi(true);
-        villager.setInvulnerable(true);
-        villager.setPersistenceRequired();
-        villager.addTag("ijt_jamiat_npc");
-        level.addFreshEntity(villager);
+        Entity guide = EntityType.ARMOR_STAND.create(level, EntitySpawnReason.COMMAND);
+        if (guide == null) return;
+        guide.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        guide.setCustomName(Component.literal("[IJT] " + name));
+        guide.setCustomNameVisible(true);
+        guide.setInvulnerable(true);
+        level.addFreshEntity(guide);
     }
 
     private static void giveUniform(net.minecraft.server.level.ServerPlayer player, Item item, String name) {
