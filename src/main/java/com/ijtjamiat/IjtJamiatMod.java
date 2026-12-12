@@ -10,6 +10,10 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
 
 public final class IjtJamiatMod implements ModInitializer {
     @Override
@@ -26,6 +30,10 @@ public final class IjtJamiatMod implements ModInitializer {
             spawnGuide(level, origin.offset(10, 1, 4), "Hamza - Story Guide");
             spawnGuide(level, origin.offset(7, 1, 4), "Rafiq - Study Circle");
             spawnGuide(level, origin.offset(13, 1, 4), "Ameen - Service Desk");
+            giveUniform(player, Items.LEATHER_HELMET, "IJT Jamiat Green Cap");
+            giveUniform(player, Items.LEATHER_CHESTPLATE, "IJT Jamiat Green Jacket");
+            giveUniform(player, Items.LEATHER_LEGGINGS, "IJT Jamiat Green Trousers");
+            giveUniform(player, Items.LEATHER_BOOTS, "IJT Jamiat Green Boots");
             player.addTag("ijt_jamiat_world_ready");
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "§2IJT Jamiat: Hamza Ka Safar §7- Your story headquarters is ready. Meet Hamza, Rafiq or Ameen, or press J to open the story journal."
@@ -84,6 +92,13 @@ public final class IjtJamiatMod implements ModInitializer {
 
     private static void set(ServerLevel level, BlockPos pos, Block block) {
         level.setBlock(pos, block.defaultBlockState(), 3);
+    }
+
+    private static void giveUniform(ServerPlayer player, net.minecraft.world.item.Item item, String name) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name));
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(0x174B3B));
+        player.addItem(stack);
     }
 
     private static void spawnGuide(ServerLevel level, BlockPos pos, String name) {
