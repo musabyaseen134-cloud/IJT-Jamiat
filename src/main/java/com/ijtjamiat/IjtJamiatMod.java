@@ -7,6 +7,19 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.level.block.Blocks;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -185,6 +198,33 @@ public final class IjtJamiatMod implements ModInitializer {
                     tell(ctx.getSource(), "Shura: Hear every view, check facts, discuss respectfully and agree on a fair decision.");
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(Commands.literal("headquarters").executes(ctx -> {
+                    Entity entity = ctx.getSource().getEntity();
+                    if (!(entity instanceof net.minecraft.server.level.ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
+                        tell(ctx.getSource(), "Use this command in-game as a player.");
+                        return 0;
+                    }
+                    BlockPos origin = player.blockPosition().offset(-10, 0, -8);
+                    buildHeadquarters(level, origin);
+                    spawnGuide(level, origin.offset(10, 1, 4), "Hamza - Story Guide");
+                    spawnGuide(level, origin.offset(7, 1, 4), "Rafiq - Study Circle");
+                    spawnGuide(level, origin.offset(13, 1, 4), "Ameen - Service Desk");
+                    tell(ctx.getSource(), "IJT Jamiat headquarters built nearby. Meet the three story guides!");
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .then(Commands.literal("uniform").executes(ctx -> {
+                    Entity entity = ctx.getSource().getEntity();
+                    if (!(entity instanceof net.minecraft.server.level.ServerPlayer player)) {
+                        tell(ctx.getSource(), "Use this command in-game as a player.");
+                        return 0;
+                    }
+                    giveUniform(player, Items.LEATHER_HELMET, "IJT Jamiat Uniform - Cap");
+                    giveUniform(player, Items.LEATHER_CHESTPLATE, "IJT Jamiat Uniform - Jacket");
+                    giveUniform(player, Items.LEATHER_LEGGINGS, "IJT Jamiat Uniform - Trousers");
+                    giveUniform(player, Items.LEATHER_BOOTS, "IJT Jamiat Uniform - Boots");
+                    tell(ctx.getSource(), "Your green story uniform has been added to your inventory.");
+                    return Command.SINGLE_SUCCESS;
+                }))
                 .then(Commands.literal("reset").executes(ctx -> {
                     UUID id = playerId(ctx.getSource());
                     if (id == null) return 0;
@@ -195,6 +235,85 @@ public final class IjtJamiatMod implements ModInitializer {
                 }))
             )
         );
+
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClientSide() || !entity.getTags().contains("ijt_jamiat_npc")) return InteractionResult.PASS;
+            String npcName = entity.getCustomName() == null ? "" : entity.getCustomName().getString();
+            String dialogue = npcName.contains("Hamza")
+                ? "Welcome to Hamza Ka Safar. Begin with /ijt start and follow your chapter objectives."
+                : npcName.contains("Rafiq")
+                ? "A Rafiq supports friends and shares knowledge. Try /ijt mission."
+                : "Our service desk organises safe community support. Try /ijt service.";
+            player.sendSystemMessage(Component.literal("[IJT Jamiat] " + dialogue));
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    private static void buildHeadquarters(ServerLevel level, BlockPos origin) {
+        // Compact two-storey headquarters assembled from vanilla 3D blocks.
+        for (int x = 0; x < 21; x++) {
+            for (int z = 0; z < 15; z++) {
+                set(level, origin.offset(x, 0, z), Blocks.STONE_BRICKS);
+                set(level, origin.offset(x, 1, z), Blocks.SPRUCE_PLANKS);
+                boolean edge = x == 0 || x == 20 || z == 0 || z == 14;
+                if (edge) {
+                    for (int y = 2; y <= 8; y++) {
+                        set(level, origin.offset(x, y, z), (y == 2 || y == 8) ? Blocks.SPRUCE_PLANKS : Blocks.SPRUCE_LOG);
+                    }
+                }
+            }
+        }
+        // Glazed windows, upper floor, roof and interior study furniture.
+        for (int x = 2; x <= 18; x++) {
+            if (x != 9 && x != 10) {
+                set(level, origin.offset(x, 4, 0), Blocks.GLASS);
+                set(level, origin.offset(x, 6, 0), Blocks.GLASS);
+            }
+        }
+        for (int x = 1; x < 20; x++) {
+            for (int z = 1; z < 14; z++) {
+                set(level, origin.offset(x, 5, z), Blocks.SPRUCE_PLANKS);
+                set(level, origin.offset(x, 9, z), Blocks.DARK_OAK_PLANKS);
+            }
+        }
+        for (int x = 3; x <= 17; x++) set(level, origin.offset(x, 2, 7), Blocks.BOOKSHELF);
+        set(level, origin.offset(4, 2, 4), Blocks.LECTERN);
+        set(level, origin.offset(16, 2, 4), Blocks.CRAFTING_TABLE);
+        set(level, origin.offset(10, 2, 11), Blocks.LANTERN);
+        set(level, origin.offset(10, 6, 7), Blocks.LANTERN);
+        set(level, origin.offset(10, 9, 7), Blocks.LANTERN);
+        for (int x = 0; x < 21; x++) {
+            set(level, origin.offset(x, 10, 0), Blocks.DARK_OAK_PLANKS);
+            set(level, origin.offset(x, 10, 14), Blocks.DARK_OAK_PLANKS);
+        }
+        for (int z = 0; z < 15; z++) {
+            set(level, origin.offset(0, 10, z), Blocks.DARK_OAK_PLANKS);
+            set(level, origin.offset(20, 10, z), Blocks.DARK_OAK_PLANKS);
+        }
+    }
+
+    private static void set(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.Block block) {
+        level.setBlock(pos, block.defaultBlockState(), 3);
+    }
+
+    private static void spawnGuide(ServerLevel level, BlockPos pos, String name) {
+        Villager villager = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+        if (villager == null) return;
+        villager.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        villager.setCustomName(Component.literal(name));
+        villager.setCustomNameVisible(true);
+        villager.setNoAi(true);
+        villager.setInvulnerable(true);
+        villager.setPersistenceRequired();
+        villager.addTag("ijt_jamiat_npc");
+        level.addFreshEntity(villager);
+    }
+
+    private static void giveUniform(net.minecraft.server.level.ServerPlayer player, Item item, String name) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(0x174B3B));
+        player.addItem(stack);
     }
 
     private static UUID playerId(CommandSourceStack source) {
